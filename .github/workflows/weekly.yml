@@ -1,0 +1,32 @@
+name: Renew token and collect numbers
+on:
+  schedule:
+    - cron: "40 3 * * 0"    # Sundays, 9:10 am IST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: queue
+  cancel-in-progress: false
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect numbers
+        continue-on-error: true
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 scripts/insights.py
+      - name: Save numbers
+        run: |
+          git config user.name "last-kush-publisher"
+          git config user.email "actions@users.noreply.github.com"
+          git add queue
+          git diff --cached --quiet || (git commit -m "Update numbers" && git pull --rebase && git push)
+      - name: Renew token
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GH_TOKEN: ${{ secrets.SECRETS_KEY }}
+        run: python3 scripts/refresh_token.py

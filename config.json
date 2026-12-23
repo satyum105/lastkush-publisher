@@ -1,0 +1,8 @@
+{
+  "live": false,
+  "expected_username": "lastkushinc",
+  "api_base": "https://graph.facebook.com/v26.0",
+  "refresh_base": "https://graph.instagram.com",
+  "media_base": "https://REPLACE_ME.github.io/lastkush-publisher/media",
+  "login": "unified"
+}
