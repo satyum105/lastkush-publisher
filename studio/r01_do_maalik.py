@@ -3,11 +3,11 @@ X = 80
 
 def hook(s, t):
     s.fill(INK)
-    s.disc(540, 1660, 640, ang=-.5 + t * .55)
-    s.text("EK GAANE KE", X, 420, 196, PAPER, maxw=900)
+    s.disc(540, 1700, 640, ang=-.5 + t * .55)
+    s.text("EK GAANE KE", X, 480, 196, PAPER, maxw=900)
     k = back(p(t, .0, .35)) if t < .35 else 1
-    s.text("2 MAALIK", X, 700, 270 * (0.92 + .08 * k), ORANGE, maxw=930)
-    s.text("HOTE HAIN", X, 900, 178, PAPER, maxw=900)
+    s.text("2 MAALIK", X, 755, 270 * (0.92 + .08 * k), ORANGE, maxw=930)
+    s.text("HOTE HAIN", X, 950, 178, PAPER, maxw=900)
 
 def split(s, t):
     s.fill(PAPER)

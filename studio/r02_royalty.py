@@ -19,9 +19,9 @@ def paper(s, y, rot, hl=0., strike=0., stamp=0.):
     c.restore()
 
 def hook(s, t):
-    s.fill(ORANGE); paper(s, 1420 + 6 * math.sin(t * 2), -.09)
-    s.text("GAANA", X, 420, 225, INK); s.text("BECH DIYA?", X, 640, 225, INK, maxw=920)
-    s.rect(0, 700, W, 170, INK); s.text("ROYALTY PHIR BHI BANTI HAI", 540, 822, 104, PAPER, align="c", maxw=940)
+    s.fill(ORANGE); paper(s, 1470 + 6 * math.sin(t * 2), -.09)
+    s.text("GAANA", X, 490, 225, INK); s.text("BECH DIYA?", X, 705, 225, INK, maxw=920)
+    s.rect(0, 760, W, 170, INK); s.text("ROYALTY PHIR BHI BANTI HAI", 540, 882, 104, PAPER, align="c", maxw=940)
 
 def line(s, t):
     s.fill(INK)
