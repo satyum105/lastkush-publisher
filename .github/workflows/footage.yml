@@ -24,7 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          if [ "$MODE" = transcribe ]; then pip install -q faster-whisper; else sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          if [ "$MODE" = transcribe ]; then pip install -q faster-whisper; fi
       - run: python3 scripts/footage.py "$MODE" "$TITLE" "$SID" "$A" "$B"
       - run: |
           git config user.name "last-kush-publisher"

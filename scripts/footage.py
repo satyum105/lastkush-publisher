@@ -50,8 +50,11 @@ def main():
     with urllib.request.urlopen(urllib.request.Request(info["url"], headers=UA), timeout=120) as r, open(src, "wb") as f:
         while b := r.read(1 << 20): f.write(b)
     if mode == "transcribe":
+        import numpy as np
         from faster_whisper import WhisperModel
-        segs, _ = WhisperModel("small.en", compute_type="int8", cpu_threads=4).transcribe(src, vad_filter=True, beam_size=1)
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", src, "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], check=True, capture_output=True).stdout
+        audio = np.frombuffer(raw, "<i2").astype("float32") / 32768
+        segs, _ = WhisperModel("small.en", compute_type="int8", cpu_threads=4).transcribe(audio, vad_filter=True, beam_size=1)
         with open(os.path.join(d, "transcript.txt"), "w") as f:
             for s in segs: f.write(f"{s.start:.1f}\t{s.end:.1f}\t{s.text.strip()}\n")
     else:
