@@ -27,7 +27,7 @@ def allowed(licence, cats):
 
 def lookup(title):
     q = urllib.parse.urlencode(dict(action="query", format="json", titles="File:" + title, prop="imageinfo|categories",
-        iiprop="url|size|extmetadata", cllimit="max", clshow="", redirects="1").items())
+        iiprop="url|size|extmetadata", cllimit="max", redirects="1"))
     with urllib.request.urlopen(urllib.request.Request("https://commons.wikimedia.org/w/api.php?" + q, headers=UA), timeout=60) as r:
         page = next(iter(json.load(r)["query"]["pages"].values()))
     if "imageinfo" not in page: sys.exit("No such file: " + title)
