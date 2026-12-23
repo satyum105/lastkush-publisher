@@ -21,6 +21,7 @@ class Fake(BaseHTTPRequestHandler):
         p = urlparse(self.path).path; S = self.S
         if p == "/me": return self.out({"user_id": "9", "username": S["user"]})
         if p == "/me/assigned_instagram_accounts": return self.out({"data": [{"id": "9", "username": u} for u in S["user"].split(",") if u]})
+        if p == "/debug_token" and S.get("nodebug"): return self.out({"error": {"code": 100}}, 400)
         if p == "/debug_token": return self.out({"data": {"is_valid": True, "expires_at": S["exp"]}})
         if p == "/9/media": return self.out({"data": S["posted"]})
         if p == "/box": S["polls"] += 1; return self.out({"status_code": "IN_PROGRESS" if S["polls"] < 3 else S["final"]})
@@ -76,3 +77,5 @@ def test_unified_rejects_extra_accounts(env):
 def test_unified_expiry_warning(env):
     env(login="unified"); refresh_token.main(); Fake.S["exp"] = 1
     with pytest.raises(ig.IGError): refresh_token.main()
+def test_unified_expiry_lookup_refused(env):
+    env(login="unified"); Fake.S["nodebug"] = 1; refresh_token.main()

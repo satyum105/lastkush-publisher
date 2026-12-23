@@ -10,7 +10,7 @@ def main():
         left = ig.days_left(cfg)
         if left is not None and left < 14:
             raise ig.IGError(f"Token expires in {left} days. Generate a new one and update IG_TOKEN.")
-        print("Token OK,", "no expiry" if left is None else f"{left} days left")
+        print("Token OK,", "no expiry date reported" if left is None else f"{left} days left")
         return
     r = ig.call("GET", cfg["refresh_base"] + "/refresh_access_token", grant_type="ig_refresh_token")
     print(f"::add-mask::{r['access_token']}")

@@ -73,8 +73,14 @@ def account(cfg):
 
 
 def days_left(cfg):
-    """Days until the token stops working, or None if it doesn't expire."""
-    d = call("GET", cfg["api_base"] + "/debug_token", input_token=token())["data"]
+    """Days until the token stops working. None if it doesn't expire or Meta won't say.
+
+    Meta refuses this lookup for some token types, so a refusal isn't an error:
+    account() has already proved that the token works."""
+    try:
+        d = call("GET", cfg["api_base"] + "/debug_token", input_token=token())["data"]
+    except IGError:
+        return None
     if not d.get("is_valid", True):
         raise IGError("Token is no longer valid")
     at = d.get("expires_at") or 0
