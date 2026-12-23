@@ -1,0 +1,32 @@
+name: Get licensed footage
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [transcribe, cut], required: true}
+      title: {type: string, required: true}
+      id: {type: string, required: true}
+      start: {type: string, default: "0"}
+      end: {type: string, default: "0"}
+permissions:
+  contents: write
+concurrency:
+  group: queue
+jobs:
+  footage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MODE: ${{ inputs.mode }}
+      TITLE: ${{ inputs.title }}
+      SID: ${{ inputs.id }}
+      A: ${{ inputs.start }}
+      B: ${{ inputs.end }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ "$MODE" = transcribe ]; then pip install -q faster-whisper; else sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+      - run: python3 scripts/footage.py "$MODE" "$TITLE" "$SID" "$A" "$B"
+      - run: |
+          git config user.name "last-kush-publisher"
+          git config user.email "actions@users.noreply.github.com"
+          git add footage && git commit -m "Footage: $SID" && git pull --rebase && git push
