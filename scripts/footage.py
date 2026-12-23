@@ -40,6 +40,12 @@ def lookup(title):
     return info
 
 
+def sound(path):
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], check=True, capture_output=True).stdout
+    return np.frombuffer(raw, "<i2").astype("float32") / 32768
+
+
 def main():
     mode, title, sid = sys.argv[1:4]
     assert re.fullmatch(r"[a-z0-9_]+", sid)
@@ -50,10 +56,8 @@ def main():
     with urllib.request.urlopen(urllib.request.Request(info["url"], headers=UA), timeout=120) as r, open(src, "wb") as f:
         while b := r.read(1 << 20): f.write(b)
     if mode == "transcribe":
-        import numpy as np
         from faster_whisper import WhisperModel
-        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", src, "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], check=True, capture_output=True).stdout
-        audio = np.frombuffer(raw, "<i2").astype("float32") / 32768
+        audio = sound(src)
         segs, _ = WhisperModel("small.en", compute_type="int8", cpu_threads=4).transcribe(audio, vad_filter=True, beam_size=1)
         with open(os.path.join(d, "transcript.txt"), "w") as f:
             for s in segs: f.write(f"{s.start:.1f}\t{s.end:.1f}\t{s.text.strip()}\n")
@@ -62,6 +66,11 @@ def main():
         assert 0 < b - a <= 20, "Keep a clip under 20 seconds"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(a), "-i", src, "-t", str(b - a), "-r", "30", "-c:v", "libx264",
             "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", os.path.join(d, f"clip_{a:g}_{b:g}.mp4")], check=True)
+        audio = sound(os.path.join(d, f"clip_{a:g}_{b:g}.mp4"))
+        from faster_whisper import WhisperModel
+        segs, _ = WhisperModel("medium.en", compute_type="int8", cpu_threads=4).transcribe(audio, word_timestamps=True)
+        words = [[round(w.start, 2), round(w.end, 2), w.word.strip()] for x in segs for w in x.words]
+        json.dump(words, open(os.path.join(d, f"clip_{a:g}_{b:g}.words.json"), "w"))
 
 
 if __name__ == "__main__":
