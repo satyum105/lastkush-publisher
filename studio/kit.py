@@ -77,7 +77,7 @@ class Pen:
         c.line_to(pts[0][0] + (pts[1][0]-pts[0][0])*a, pts[0][1] + (pts[1][1]-pts[0][1])*a)
         if b: c.line_to(pts[1][0] + (pts[2][0]-pts[1][0])*b, pts[1][1] + (pts[2][1]-pts[1][1])*b)
         s.col(col); c.stroke()
-    def mark(s, col): s.text("@lastkushinc", 80, 1500, 34, col, "Poppins Medium")
+    def mark(s, col): s.text("@lastkushinc", 80, 1510, 34, col, "Poppins Medium")
 
 
 def _scene(args):
